@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% block content %}
+  {% if banner %}<div class="alert success">{{ banner }}</div>{% endif %}
+
+  <div class="grid2">
+    <div class="section">
+      <h3>My Clients</h3>
+      <div class="my-clients" id="myClients">
+        {% if favorites %}
+          {% for p in favorites %}
+            <div class="client-pill">
+              <img class="avatar" src="{{ p.avatar_url }}" onerror="this.src='/static/logo.svg'">
+              <div style="flex:1">{{ p.first_name }} {{ p.last_name }}</div>
+              <a class="btn" href="/instructor/player/{{ p.id }}">Open</a>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="muted">No favorites yet. Click a star to add.</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Create Player</h3>
+      <form method="post" action="/instructor/players/create" enctype="multipart/form-data">
+        <div class="row">
+          <div>
+            <label>First name</label><input name="first_name" required>
+          </div>
+          <div>
+            <label>Last name</label><input name="last_name" required>
+          </div>
+          <div>
+            <label>Email</label><input name="email">
+          </div>
+          <div>
+            <label>Phone (E.164)</label><input name="phone">
+          </div>
+          <div>
+            <label>Age group</label>
+            <select name="age_group" required>
+              <option>7-9</option><option>10-12</option><option>13-15</option><option>16-18</option><option>18+</option>
+            </select>
+          </div>
+          <div>
+            <label>Avatar</label><input type="file" name="avatar">
+          </div>
+        </div>
+        <div style="margin-top:10px">
+          <button class="btn primary" type="submit">Create Player</button>
+        </div>
+      </form>
+
+      <h4 style="margin-top:16px">Bulk Import (CSV)</h4>
+      <form method="post" action="/instructor/players/bulk" enctype="multipart/form-data">
+        <input type="file" name="csv" accept=".csv" required>
+        <button class="btn" type="submit">Upload CSV</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>Clients</h3>
+    {% for group, players in grouped.items() %}
+      <div class="section" style="margin:10px 0">
+        <div class="badge">{{ group }}</div>
+        <table class="table">
+          <thead><tr><th></th><th>Name</th><th>Email</th><th>Phone</th><th>Login Code</th><th>Open</th></tr></thead>
+          <tbody>
+            {% for p in players %}
+              <tr>
+                <td>
+                  <button class="star {% if p.is_favorite %}active{% endif %}" data-player="{{ p.id }}" aria-label="favorite">★</button>
+                </td>
+                <td>{{ p.first_name }} {{ p.last_name }}</td>
+                <td>{{ p.email or '-' }}</td>
+                <td>{{ p.phone or '-' }}</td>
+                <td>{{ p.login_code }}</td>
+                <td><a class="btn" href="/instructor/player/{{ p.id }}">Open</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endfor %}
+  </div>
+
+  <script>
+    // Toggle favorite
+    document.querySelectorAll('.star').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.player;
+        const r = await fetch('/favorite/' + id, {method:'POST'});
+        const j = await r.json();
+        if(j.ok){
+          btn.classList.toggle('active', j.active);
+          location.reload();
+        }
+      });
+    });
+  </script>
+{% endblock %}

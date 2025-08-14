@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block content %}
+  <div class="section">
+    <div style="display:flex; align-items:center; gap:12px;">
+      <img src="{{ player.avatar_url }}" class="avatar" alt="avatar" onerror="this.src='/static/logo.svg'">
+      <div>
+        <h2 style="margin:0">{{ player.first_name }} {{ player.last_name }}</h2>
+        <div class="badge">Age group: {{ player.age_group }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="section">
+      <h3>Latest Metrics</h3>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+        <div><label>Exit Velocity</label><div style="font-size:22px">{{ latest.exit_velocity or '-' }} <small>MPH</small></div></div>
+        <div><label>Spin Rate</label><div style="font-size:22px">{{ latest.spin_rate or '-' }} <small>rpm</small></div></div>
+        <div><label>Launch Angle</label><div style="font-size:22px">{{ latest.launch_angle or '-' }} <small>°</small></div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Coach Notes</h3>
+      {% if latest_note %}
+        <div class="alert">{{ latest_note.content }}</div>
+      {% else %}
+        <div class="muted">No notes yet.</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>Exit Velocity (last 20)</h3>
+    <canvas id="evChart"></canvas>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3"></script>
+  <script>
+    fetch('/metrics/{{ player.id }}.json').then(r => r.json()).then(data => {
+      const ctx = document.getElementById('evChart');
+      new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: data.labels,
+          datasets: [{
+            label: 'Exit Velocity (MPH)',
+            data: data.exit_velocity,
+            tension: 0.35,
+            borderWidth: 2,
+            fill: false,
+            borderColor: '#e21d2f', // red
+            pointRadius: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { beginAtZero: false } }
+        }
+      });
+    }).catch(console.error);
+  </script>
+{% endblock %}

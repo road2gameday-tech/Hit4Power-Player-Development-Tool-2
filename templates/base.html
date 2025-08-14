@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>{{ title or "Hit4Power" }}</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script>
+      // theme toggle
+      document.addEventListener('DOMContentLoaded', () => {
+        const saved = localStorage.getItem('theme') || 'dark';
+        document.documentElement.dataset.theme = saved;
+        const toggle = document.getElementById('themeToggle');
+        if(toggle){
+          toggle.addEventListener('click', () => {
+            const next = (document.documentElement.dataset.theme === 'dark') ? 'light' : 'dark';
+            document.documentElement.dataset.theme = next;
+            localStorage.setItem('theme', next);
+          });
+        }
+      });
+    </script>
+  </head>
+  <body>
+    <header class="header">
+      <img src="/static/logo.svg" class="logo" alt="Hit4Power">
+      <nav><a href="{{ '/instructor/clients' if request.session.get('instructor_id') else '/' }}">Clients</a></nav>
+      <div class="right">
+        {% if request.session.get('instructor_id') or request.session.get('player_id') %}
+          <form method="post" action="/logout"><button class="btn red" type="submit">Logout</button></form>
+        {% endif %}
+        <button id="themeToggle" class="btn">Theme</button>
+      </div>
+    </header>
+    <main class="container">
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>
